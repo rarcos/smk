@@ -68,7 +68,12 @@ not match is ignored and the compiled keymap is used.
 
 Protocol version (12), layer count, get/set keycode, get/set keymap buffer, keymap reset,
 EEPROM reset, and the switch matrix state for VIA's key tester. Macros are reported as none.
-Not supported: encoder mapping, lighting menus (custom values), layout options, bootloader jump.
+Not supported: encoder mapping, layout options, bootloader jump.
+
+Custom values (set, get, save) are what a definition's `menus` use, e.g. a lighting page. A
+board that has some defines `VIA_CUSTOM_VALUES` in its `kbdef.h` and implements
+`via_custom_value_command()` (see `via.h`) in every layout; without it VIA is told they are
+unhandled. The Hi75C Pro's default layout answers its Lighting menu on channel 0.
 
 SMK itself only implements `MO(n)` on the base layer, plain keys, modifiers, system/consumer
 keys and the board's keycodes; other QMK keycodes VIA offers (layer toggles, mod-tap, ...) do

@@ -19,6 +19,9 @@
 #include "led_effect.h"
 #include "user_matrix.h"
 #include "rgb.h"
+#ifdef VIA_ENABLE
+#    include "via.h"
+#endif
 #include <string.h>
 
 #include LED_GEOMETRY_HEADER
@@ -293,6 +296,86 @@ void rgb_next_color(void)
     }
     changed(FLASH_ALL);
 }
+
+#ifdef VIA_ENABLE
+// VIA's Lighting menu (via.json): channel 0, the keyboard's own, one byte per value.
+// Changes show at once, without the knob's confirm flash; they reach flash when VIA
+// sends its save, so dragging a slider does not write flash at every step.
+#define VIA_CHANNEL_KB 0
+enum via_lighting_value {
+    VIA_LIGHT_EFFECT = 1,
+    VIA_LIGHT_BRIGHTNESS,
+    VIA_LIGHT_SPEED,
+    VIA_LIGHT_COLOR,
+};
+
+bool via_custom_value_command(__xdata uint8_t *data)
+{
+    if (data[1] != VIA_CHANNEL_KB) {
+        return false;
+    }
+
+    switch (data[0]) {
+        case VIA_CUSTOM_SET: {
+            const uint8_t v = data[3];
+            switch (data[2]) {
+                case VIA_LIGHT_EFFECT:
+                    if (v >= HI_FX_COUNT) {
+                        return false;
+                    }
+                    if (v != user_settings.led_effect) {
+                        user_settings.led_effect = v;
+                        memset(heat, 0, sizeof(heat));
+                    }
+                    break;
+                case VIA_LIGHT_BRIGHTNESS:
+                    user_settings.led_brightness = v;
+                    break;
+                case VIA_LIGHT_SPEED:
+                    if (v < LED_SPEED_MIN || v > LED_SPEED_MAX) {
+                        return false;
+                    }
+                    user_settings.led_speed = v;
+                    break;
+                case VIA_LIGHT_COLOR:
+                    if (v > HI_COLOR_WHITE) {
+                        return false;
+                    }
+                    user_settings.led_color = v;
+                    break;
+                default:
+                    return false;
+            }
+            render_dirty = true;
+            return true;
+        }
+
+        case VIA_CUSTOM_GET:
+            switch (data[2]) {
+                case VIA_LIGHT_EFFECT:
+                    data[3] = user_settings.led_effect;
+                    break;
+                case VIA_LIGHT_BRIGHTNESS:
+                    data[3] = user_settings.led_brightness;
+                    break;
+                case VIA_LIGHT_SPEED:
+                    data[3] = user_settings.led_speed;
+                    break;
+                case VIA_LIGHT_COLOR:
+                    data[3] = user_settings.led_color;
+                    break;
+                default:
+                    return false;
+            }
+            return true;
+
+        case VIA_CUSTOM_SAVE:
+            settings_mark_dirty(); // settings_task writes it, if anything changed
+            return true;
+    }
+    return false;
+}
+#endif // VIA_ENABLE
 
 // ---------------------------------------------------------------- main-loop side
 

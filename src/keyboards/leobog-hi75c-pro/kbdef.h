@@ -152,6 +152,9 @@ enum kb_keycodes {
     KB_SAFE_RANGE,
 };
 
+// VIA (src/via): the layouts answer the Lighting menu of via.json
+#define VIA_CUSTOM_VALUES
+
 // kb.c: Win lock state, for the layout to show on the LWin key.
 #define WINLOCK_ROW 5
 #define WINLOCK_COL 1

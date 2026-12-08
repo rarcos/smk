@@ -102,6 +102,16 @@ void indicators_init()
 
 void indicators_factory_reset(void) {}
 
+#ifdef VIA_ENABLE
+#    include "via.h"
+// no lighting settings to offer VIA here
+bool via_custom_value_command(__xdata uint8_t *data)
+{
+    (void)data;
+    return false;
+}
+#endif
+
 void indicators_start()
 {
     indicators_pwm_enable();

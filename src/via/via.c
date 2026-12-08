@@ -299,6 +299,18 @@ static void handle(__xdata uint8_t *data)
             }
             break;
 
+        case VIA_CUSTOM_SET:
+        case VIA_CUSTOM_GET:
+        case VIA_CUSTOM_SAVE:
+#ifdef VIA_CUSTOM_VALUES
+            if (!via_custom_value_command(data)) {
+                data[0] = ID_UNHANDLED;
+            }
+#else
+            data[0] = ID_UNHANDLED;
+#endif
+            break;
+
         case ID_DYNAMIC_KEYMAP_RESET:
         case ID_EEPROM_RESET:
             via_keymap_reset();
