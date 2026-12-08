@@ -30,6 +30,11 @@ void usb_irq_dispatch(void);
 
 extern __bit usb_suspended;
 
+#ifdef VIA_ENABLE
+// a reply to the VIA app, VIA_REPORT_SIZE bytes, on its interface
+void usb_send_via(__xdata uint8_t *report);
+#endif
+
 #if DEBUG == 1
 bool usb_console_ready(void);
 void usb_console_send(const __xdata uint8_t *data, uint8_t len);

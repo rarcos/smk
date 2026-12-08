@@ -86,6 +86,10 @@ const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // clang-format on
 
+#ifdef VIA_ENABLE
+const uint8_t keymap_layer_count = sizeof(keymaps) / sizeof(keymaps[0]);
+#endif
+
 bool layout_process_record(uint16_t keycode, bool key_pressed)
 {
     if (keycode < LT_OFF || keycode > LT_NEXT) {

@@ -15,6 +15,7 @@
     - [x] Status LEDs
     - [x] Extra Keys (System / Consumer)
     - [x] NKRO
+- [x] VIA (optional, per board: `'via' : '1'`) -- see [via.md](via.md)
 - [~] Wireless
     - [~] BK3632
         - [~] 2.4G

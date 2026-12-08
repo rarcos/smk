@@ -1,0 +1,30 @@
+{
+  "name": "Leobog Hi75C Pro (SMK)",
+  "vendorId": "0x258A",
+  "productId": "0x010C",
+  "matrix": { "rows": 6, "cols": 15 },
+  "customKeycodes": [
+    { "name": "2.4G", "title": "2.4G link: tap to select, hold 3 s to pair the dongle", "shortName": "2.4G" },
+    { "name": "BT 1", "title": "Bluetooth slot 1: tap to select, hold 3 s to pair", "shortName": "BT1" },
+    { "name": "BT 2", "title": "Bluetooth slot 2: tap to select, hold 3 s to pair", "shortName": "BT2" },
+    { "name": "BT 3", "title": "Bluetooth slot 3: tap to select, hold 3 s to pair", "shortName": "BT3" },
+    { "name": "Win lock", "title": "Toggle Win lock (the Win keys do nothing while on)", "shortName": "WinLk" },
+    { "name": "Factory reset", "title": "Hold 3 s: factory reset (lighting, Win lock, Bluetooth slot and keymap)", "shortName": "Reset" },
+    { "name": "Backlight effect", "title": "Next backlight effect", "shortName": "BL FX" },
+    { "name": "Backlight +", "title": "Backlight brightness up", "shortName": "BL+" },
+    { "name": "Backlight -", "title": "Backlight brightness down", "shortName": "BL-" },
+    { "name": "Effect speed +", "title": "Backlight effect speed up", "shortName": "Spd+" },
+    { "name": "Effect speed -", "title": "Backlight effect speed down", "shortName": "Spd-" },
+    { "name": "Backlight colour", "title": "Next backlight colour (solid and reactive effects)", "shortName": "Color" }
+  ],
+  "layouts": {
+    "keymap": [
+      ["0,0", { "x": 0.25 }, "0,2", "0,3", "0,4", "0,5", { "x": 0.25 }, "0,6", "0,7", "0,8", "0,9", { "x": 0.25 }, "0,10", "0,11", "0,12", "0,13", { "x": 1.25 }, "0,14"],
+      [{ "y": 0.25 }, "1,0", "1,1", "1,2", "1,3", "1,4", "1,5", "1,6", "1,7", "1,8", "1,9", "1,10", "1,11", "1,12", { "w": 2 }, "1,13", "1,14"],
+      [{ "w": 1.5 }, "2,0", "2,1", "2,2", "2,3", "2,4", "2,5", "2,6", "2,7", "2,8", "2,9", "2,10", "2,11", "2,12", { "w": 1.5 }, "2,13", "2,14"],
+      [{ "w": 1.75 }, "3,0", "3,1", "3,2", "3,3", "3,4", "3,5", "3,6", "3,7", "3,8", "3,9", "3,10", "3,11", { "w": 2.25 }, "3,13", "3,14"],
+      [{ "w": 2.25 }, "4,0", "4,1", "4,2", "4,3", "4,4", "4,5", "4,6", "4,7", "4,8", "4,9", "4,10", { "w": 1.75 }, "4,11", "4,13", "4,14"],
+      [{ "w": 1.25 }, "5,0", { "w": 1.25 }, "5,1", { "w": 1.25 }, "5,2", { "w": 6.25 }, "5,5", "5,8", "5,9", "5,10", "5,12", "5,13", "5,14"]
+    ]
+  }
+}

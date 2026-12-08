@@ -13,6 +13,14 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+// With VIA the keymap is the one in RAM the VIA app edits, otherwise the compiled one.
+#ifdef VIA_ENABLE
+#    include "via.h"
+#    define KEYMAP_AT(layer, row, col) via_keymap_get(layer, row, col)
+#else
+#    define KEYMAP_AT(layer, row, col) keymaps[layer][row][col]
+#endif
+
 typedef uint8_t matrix_col_t;
 
 matrix_col_t matrix[MATRIX_COLS];
@@ -47,7 +55,7 @@ static uint16_t resolve_keycode(uint16_t base, uint8_t row, uint8_t col)
         return base;
     }
 
-    const uint16_t overlay = keymaps[action_layer][row][col];
+    const uint16_t overlay = KEYMAP_AT(action_layer, row, col);
     return (overlay == KC_TRANSPARENT) ? base : overlay;
 }
 
@@ -86,7 +94,7 @@ static void send_keycode(uint16_t qcode, bool pressed)
 
 static void process_key_state(uint8_t row, uint8_t col, bool pressed)
 {
-    const uint16_t base = keymaps[default_layer][row][col];
+    const uint16_t base = KEYMAP_AT(default_layer, row, col);
 
     if (IS_QK_MOMENTARY(base)) {
         if (pressed) {
