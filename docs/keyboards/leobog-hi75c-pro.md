@@ -19,6 +19,9 @@ of `258a:010c` must be accessible to the user (a `uaccess` udev rule).
 - 4 layers: base and Fn as compiled, then two transparent ones (reach them with `MO(2)`, `MO(3)`
   on the base layer)
 - the board's own keys (2.4G, BT1-3, Win lock, factory reset, backlight) are VIA's *Custom* keys
+- *Lighting* page: effect, brightness (0-255), speed (1-16) and colour (Red, Pink, Purple, Blue,
+  Cyan, Green, Lime, Orange, White), the same settings the Fn keys change; changes show at once
+  and are saved when VIA saves them
 - the knob's turn is fixed to volume; its push is the key at row 0, column 14
 - the keymap lives in flash at `0xE800` (two sectors below the settings sector); Fn+Esc held 3 s
   restores the compiled one
