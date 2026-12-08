@@ -8,6 +8,22 @@
 - Knob: rotary encoder with push switch (switch is in the matrix)
 - Wireless: tri-mode, through a separate radio module on the EUART
 
+## VIA
+
+Built with VIA ([via.md](../via.md)). To use it, open <https://usevia.app> in a Chromium-based
+browser, turn on *Settings > Show Design tab*, load
+[`src/keyboards/leobog-hi75c-pro/via.json`](../../src/keyboards/leobog-hi75c-pro/via.json) under
+*Design > Load Draft Definition*, then *Configure > Authorize device*. On Linux the hidraw nodes
+of `258a:010c` must be accessible to the user (a `uaccess` udev rule).
+
+- 4 layers: base and Fn as compiled, then two transparent ones (reach them with `MO(2)`, `MO(3)`
+  on the base layer)
+- the board's own keys (2.4G, BT1-3, Win lock, factory reset, backlight) are VIA's *Custom* keys
+- the knob's turn is fixed to volume; its push is the key at row 0, column 14
+- the keymap lives in flash at `0xE800` (two sectors below the settings sector); Fn+Esc held 3 s
+  restores the compiled one
+- VIA only reaches the keyboard over USB; edits apply in every mode
+
 ## Pin map
 
 Recovered from a USB dump of the stock application (`sinowisp read -d leobog-hi75c-pro -s full`),
@@ -171,6 +187,6 @@ link command again.
 | --- | --- |
 | Fn+1 / 2 / 3 | Bluetooth slot (switch on Bluetooth): tap selects, hold 3 s pairs |
 | Fn+` | 2.4G (switch on 2.4G): hold 3 s pairs the dongle |
-| Fn+Esc | hold 3 s: factory reset (SMK: lighting defaults, Bluetooth slot 1, Win lock off; pairings are kept) |
+| Fn+Esc | hold 3 s: factory reset (SMK: lighting defaults, Bluetooth slot 1, Win lock off, compiled keymap; pairings are kept) |
 | Fn+LWin | Win lock (SMK: the LWin key shows red; not saved) |
 | Fn+G | hold 8 s: sends `01 04 03` (purpose unknown) |
