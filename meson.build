@@ -166,16 +166,32 @@ foreach keyboard, board : keyboards
         '-DFREQ_SYS=@0@'.format(spec['freq_sys']),
     ]
 
+    # VIA (src/via): optional, per board. Its keymap gets two flash sectors of its
+    # own, just below the settings sector.
+    via = options.get('via', '0') == '1'
+
     if spec['settings_store'] == 'flash'
         settings_addr = marker_addr - spec['sector_size']
+        code_end = settings_addr
+        if via
+            via_store_size = 2 * spec['sector_size']
+            code_end = settings_addr - via_store_size
+            platform_cc_args += [
+                '-DVIA_STORE_ADDR=@0@u'.format(code_end),
+                '-DVIA_STORE_SIZE=@0@u'.format(via_store_size),
+            ]
+        endif
         platform_cc_args += [
             '--code-size',
-            '@0@'.format(settings_addr),
+            '@0@'.format(code_end),
             '-DFLASH_CFG_ADDR=@0@u'.format(settings_addr),
             '-DFLASH_CFG_SIZE=@0@u'.format(spec['sector_size']),
             '-DFLASH_MARKER_ADDR=@0@u'.format(marker_addr),
         ]
     else
+        if via
+            error('@0@: VIA keeps its keymap in program flash, which this platform does not store settings in'.format(keyboard))
+        endif
         # settings live outside the program flash, so code may run up to the marker sector
         platform_cc_args += ['--code-size', '@0@'.format(marker_addr)]
     endif
@@ -357,6 +373,12 @@ foreach keyboard, board : keyboards
             src_main += mod['src']
             inc_dirs += mod['inc']
             cc_args += mod['args']
+        endif
+
+        if via
+            src_main += src_via
+            inc_dirs += inc_via
+            cc_args += '-DVIA_ENABLE=1'
         endif
 
         src_main += board['src'] + variant['src']
