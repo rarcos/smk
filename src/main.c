@@ -23,6 +23,9 @@
 #ifdef RF_ENABLED
 #    include "rf_controller.h"
 #endif
+#ifdef VIA_ENABLE
+#    include "via.h"
+#endif
 void init(void)
 {
     reset_init();
@@ -73,6 +76,10 @@ void main(void)
     dprintf("DEVICE vId:" TOSTRING(USB_VID) " pId:" TOSTRING(USB_PID) "\n\r");
 
     kb_init();
+
+#ifdef VIA_ENABLE
+    via_init(); // the keymap, before the first scan
+#endif
 
 #ifdef RF_ENABLED
     rf_init();

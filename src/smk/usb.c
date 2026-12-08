@@ -11,6 +11,9 @@
 #include "console.h"
 #include "keyboard.h"
 #include "delay.h"
+#ifdef VIA_ENABLE
+#    include "via.h"
+#endif
 #include <stdint.h>
 #include <string.h>
 
@@ -38,6 +41,17 @@
 
 #define ISP_CMD_ENTER 0x75
 
+// With VIA, interface 0 is VIA's raw HID interface (it may not carry report IDs, and
+// sinowisp expects the ISP report on interface 1), so the keyboard moves to interface 1
+// alongside the other reports, with a report ID of its own.
+#ifdef VIA_ENABLE
+#    define KEYBOARD_IFACE     1
+#    define VIA_IFACE          0
+#    define REPORT_ID_KEYBOARD 3
+#else
+#    define KEYBOARD_IFACE 0
+#endif
+
 enum usb_string_index {
     USB_STRING_LANGUAGE_ID   = 0,
     USB_STRING_MANUFACTURER  = 1,
@@ -57,7 +71,12 @@ typedef enum {
     EP0_OUT_LED,
     EP0_OUT_ISP,
     EP0_OUT_CONSOLE,
+#ifdef VIA_ENABLE
+    EP0_OUT_VIA,
+#endif
 } ep0_out_target_t;
+
+#ifndef VIA_ENABLE
 
 const uint8_t hid_report_desc_keyboard[] = {
     // clang-format off
@@ -106,9 +125,81 @@ const uint8_t hid_report_desc_keyboard[] = {
     HID_RI_END_COLLECTION(0),
     // clang-format on
 };
+#else
+// QMK's raw HID interface, which the VIA app looks for: 32-byte reports, no report ID.
+const uint8_t hid_report_desc_via[] = {
+    // clang-format off
+    HID_RI_USAGE_PAGE(16, 0xff60),        // Vendor (raw HID)
+    HID_RI_USAGE(8, 0x61),
+    HID_RI_COLLECTION(8, 0x01),           // Application
+        HID_RI_USAGE(8, 0x62),            // Data in
+        HID_RI_LOGICAL_MINIMUM(8, 0x00),
+        HID_RI_LOGICAL_MAXIMUM(16, 0x00ff),
+        HID_RI_REPORT_SIZE(8, 0x08),
+        HID_RI_REPORT_COUNT(8, VIA_REPORT_SIZE),
+        HID_RI_INPUT(8, HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_ABSOLUTE),
+
+        HID_RI_USAGE(8, 0x63),            // Data out
+        HID_RI_LOGICAL_MINIMUM(8, 0x00),
+        HID_RI_LOGICAL_MAXIMUM(16, 0x00ff),
+        HID_RI_REPORT_SIZE(8, 0x08),
+        HID_RI_REPORT_COUNT(8, VIA_REPORT_SIZE),
+        HID_RI_OUTPUT(8, HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_ABSOLUTE | HID_IOF_NON_VOLATILE),
+    HID_RI_END_COLLECTION(0),
+    // clang-format on
+};
+#endif // VIA_ENABLE
 
 const uint8_t hid_report_desc_extra[] = {
     // clang-format off
+#ifdef VIA_ENABLE
+    // the keyboard, as on interface 0 otherwise, plus its report ID
+    HID_RI_USAGE_PAGE(8, 0x01),           // Generic Desktop
+    HID_RI_USAGE(8, 0x06),                // Keyboard
+    HID_RI_COLLECTION(8, 0x01),           // Application
+        HID_RI_REPORT_ID(8, REPORT_ID_KEYBOARD),
+        // Modifiers (8 bits)
+        HID_RI_USAGE_PAGE(8, 0x07),     // Keyboard/Keypad
+        HID_RI_USAGE_MINIMUM(8, 0xe0),  // Keyboard Left Control
+        HID_RI_USAGE_MAXIMUM(8, 0xe7),  // Keyboard Right Gui
+        HID_RI_LOGICAL_MINIMUM(8, 0x00),
+        HID_RI_LOGICAL_MAXIMUM(8, 0x01),
+        HID_RI_REPORT_SIZE(8, 0x01),
+        HID_RI_REPORT_COUNT(8, 0x08),
+        HID_RI_INPUT(8, HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_ABSOLUTE),
+
+        // Reserved (1 byte)
+        HID_RI_REPORT_SIZE(8, 0x08),
+        HID_RI_REPORT_COUNT(8, 0x01),
+        HID_RI_INPUT(8, HID_IOF_CONSTANT),
+
+        // Keycodes (6 bytes)
+        HID_RI_USAGE_PAGE(8, 0x07),    // Keyboard/Keypad
+        HID_RI_USAGE_MINIMUM(8, 0x00),
+        HID_RI_USAGE_MAXIMUM(8, 0xFF),
+        HID_RI_LOGICAL_MINIMUM(8, 0x00),
+        HID_RI_LOGICAL_MAXIMUM(16, 0x00FF),
+        HID_RI_REPORT_SIZE(8, 0x08),
+        HID_RI_REPORT_COUNT(8, 0x06),
+        HID_RI_INPUT(8, HID_IOF_DATA | HID_IOF_ARRAY | HID_IOF_ABSOLUTE),
+
+        // Status LEDs (5 bits)
+        HID_RI_USAGE_PAGE(8, 0x08),    // LED
+        HID_RI_USAGE_MINIMUM(8, 0x01), // Num Lock
+        HID_RI_USAGE_MAXIMUM(8, 0x05), // Kana
+        HID_RI_LOGICAL_MINIMUM(8, 0x00),
+        HID_RI_LOGICAL_MAXIMUM(8, 0x01),
+        HID_RI_REPORT_SIZE(8, 0x01),
+        HID_RI_REPORT_COUNT(8, 0x05),
+        HID_RI_OUTPUT(8, HID_IOF_DATA | HID_IOF_VARIABLE | HID_IOF_ABSOLUTE | HID_IOF_NON_VOLATILE),
+
+        // LED padding (3 bits)
+        HID_RI_REPORT_SIZE(8, 0x03),
+        HID_RI_REPORT_COUNT(8, 0x01),
+        HID_RI_OUTPUT(8, HID_IOF_CONSTANT),
+    HID_RI_END_COLLECTION(0),
+#endif // VIA_ENABLE
+
     HID_RI_USAGE_PAGE(8, 0x01),           // Generic Desktop
     HID_RI_USAGE(8, 0x80),                // System Control
     HID_RI_COLLECTION(8, 0x01),           // Application
@@ -213,6 +304,7 @@ usb_desc_device_c usb_desc_device = {
     .bNumConfigurations = 1,
 };
 
+#ifndef VIA_ENABLE
 usb_desc_interface_c usb_desc_interface_main = {
     .bLength            = sizeof(struct usb_desc_interface),
     .bDescriptorType    = USB_DESC_INTERFACE,
@@ -243,6 +335,39 @@ usb_desc_endpoint_c usb_desc_endpoint_main = {
     .wMaxPacketSize   = 16, // 16 bytes
     .bInterval        = 1,  // 1ms
 };
+#else
+// interface 0 is VIA's: EP1 IN can only take 16 bytes, so a report goes as two packets
+usb_desc_interface_c usb_desc_interface_main = {
+    .bLength            = sizeof(struct usb_desc_interface),
+    .bDescriptorType    = USB_DESC_INTERFACE,
+    .bInterfaceNumber   = VIA_IFACE,
+    .bAlternateSetting  = 0,
+    .bNumEndpoints      = 1,
+    .bInterfaceClass    = USB_IFACE_CLASS_HID,
+    .bInterfaceSubClass = USB_IFACE_SUBCLASS_NONE,
+    .bInterfaceProtocol = USB_IFACE_PROTOCOL_BOOT, // none
+    .iInterface         = 0,
+};
+
+usb_desc_hid_c usb_desc_hid_main = {
+    .bLength            = sizeof(struct usb_desc_hid),
+    .bDescriptorType    = USB_DESC_CLASS_HID,
+    .bcdHID             = BCDHID,
+    .bCountryCode       = 0,
+    .bNumDescriptors    = 1,
+    .bDescriptorType1   = USB_DESC_CLASS_REPORT,
+    .wDescriptorLength1 = sizeof(hid_report_desc_via),
+};
+
+usb_desc_endpoint_c usb_desc_endpoint_main = {
+    .bLength          = sizeof(struct usb_desc_endpoint),
+    .bDescriptorType  = USB_DESC_ENDPOINT,
+    .bEndpointAddress = 1 | USB_DIR_IN,
+    .bmAttributes     = USB_XFER_INTERRUPT,
+    .wMaxPacketSize   = EP1_BUF_SIZE,
+    .bInterval        = 1, // 1ms
+};
+#endif // VIA_ENABLE
 
 usb_desc_interface_c usb_desc_interface_extra = {
     .bLength            = sizeof(struct usb_desc_interface),
@@ -251,8 +376,13 @@ usb_desc_interface_c usb_desc_interface_extra = {
     .bAlternateSetting  = 0,
     .bNumEndpoints      = 1,
     .bInterfaceClass    = USB_IFACE_CLASS_HID,
+#ifdef VIA_ENABLE
+    .bInterfaceSubClass = USB_IFACE_SUBCLASS_HID_BOOT, // the keyboard is here
+    .bInterfaceProtocol = USB_IFACE_PROTOCOL_REPORT,   // boot keyboard
+#else
     .bInterfaceSubClass = USB_IFACE_SUBCLASS_NONE,
     .bInterfaceProtocol = USB_IFACE_PROTOCOL_BOOT,
+#endif
     .iInterface         = 0,
 };
 
@@ -356,6 +486,12 @@ uint8_t            received_usb_addr;
 uint8_t            active_configuration;
 uint8_t            interface0_protocol;
 uint8_t            interface1_protocol;
+#ifdef VIA_ENABLE
+// What usb_device_state_get_protocol() answers (it decides NKRO): boot until the host
+// asks for report protocol, like interface 0's without VIA. interface1_protocol, which
+// starts in report protocol, decides how interface 1's reports are framed.
+static uint8_t keyboard_protocol;
+#endif
 // Host-controlled remote-wakeup enable, per SET/CLEAR_FEATURE.
 static __bit usb_remote_wakeup;
 __bit        usb_suspended;
@@ -387,7 +523,13 @@ static void usb_reset_state(void)
     received_usb_addr    = 0;
     active_configuration = 0;
     interface0_protocol  = 0;
-    interface1_protocol  = 0;
+#ifdef VIA_ENABLE
+    // the HID default; a host that wants boot reports (a BIOS) asks for them
+    interface1_protocol = USB_PROTOCOL_REPORT;
+    keyboard_protocol   = USB_PROTOCOL_BOOT;
+#else
+    interface1_protocol = 0;
+#endif
     usb_remote_wakeup    = 0;
     usb_suspended        = 0;
     idle_time            = 0;
@@ -414,6 +556,7 @@ void usb_deinit()
     usb_reset_state();
 }
 
+#ifndef VIA_ENABLE
 void usb_send_report(__xdata report_keyboard_t *report)
 {
     if (!usb_is_configured()) {
@@ -437,6 +580,53 @@ void usb_send_extra(__xdata report_extra_t *report)
     }
     usb_hw_ep2_in_send(report->raw, EXTRA_REPORT_SIZE);
 }
+#else
+// Everything but VIA shares interface 1 and EP2. In boot protocol the host reads EP2 as
+// bare 8-byte keyboard reports, so only those go out then.
+static __xdata uint8_t keyboard_report_with_id[1 + KEYBOARD_REPORT_SIZE];
+
+void usb_send_report(__xdata report_keyboard_t *report)
+{
+    if (!usb_is_configured()) {
+        return;
+    }
+    if (interface1_protocol == USB_PROTOCOL_BOOT) {
+        usb_hw_ep2_in_send(report->raw, KEYBOARD_REPORT_SIZE);
+        return;
+    }
+    keyboard_report_with_id[0] = REPORT_ID_KEYBOARD;
+    for (uint8_t i = 0; i < KEYBOARD_REPORT_SIZE; i++) {
+        keyboard_report_with_id[1 + i] = report->raw[i];
+    }
+    usb_hw_ep2_in_send(keyboard_report_with_id, sizeof(keyboard_report_with_id));
+}
+
+void usb_send_nkro(__xdata report_nkro_t *report)
+{
+    if (!usb_is_configured() || interface1_protocol == USB_PROTOCOL_BOOT) {
+        return;
+    }
+    usb_hw_ep2_in_send(report->raw, NKRO_REPORT_SIZE);
+}
+
+void usb_send_extra(__xdata report_extra_t *report)
+{
+    if (!usb_is_configured() || interface1_protocol == USB_PROTOCOL_BOOT) {
+        return;
+    }
+    usb_hw_ep2_in_send(report->raw, EXTRA_REPORT_SIZE);
+}
+
+// A VIA reply: two 16-byte packets on EP1; the second waits for the host to take the first.
+void usb_send_via(__xdata uint8_t *report)
+{
+    if (!usb_is_configured()) {
+        return;
+    }
+    usb_hw_ep1_in_send(report, EP1_BUF_SIZE);
+    usb_hw_ep1_in_send(report + EP1_BUF_SIZE, VIA_REPORT_SIZE - EP1_BUF_SIZE);
+}
+#endif // VIA_ENABLE
 
 void usb_wait_for_enumeration(void)
 {
@@ -469,6 +659,9 @@ void usb_task(void)
         isp_jump();
     }
 #endif
+#ifdef VIA_ENABLE
+    via_task();
+#endif
 }
 
 #if DEBUG == 1
@@ -485,7 +678,11 @@ void usb_console_send(const __xdata uint8_t *data, uint8_t len)
 
 uint8_t usb_device_state_get_protocol()
 {
+#ifdef VIA_ENABLE
+    return keyboard_protocol;
+#else
     return interface0_protocol;
+#endif
 }
 
 bool usb_is_configured(void)
@@ -595,8 +792,44 @@ static void usb_setup_irq(void)
     }
 }
 
+#ifdef VIA_ENABLE
+static uint8_t via_rx_len;
+
+// The VIA report's data stage is four 8-byte packets. Each is copied out before EP0 is
+// re-armed, so the next one cannot land on top of it.
+static void via_ep0_out(void)
+{
+    uint8_t n = GET_EP0_OUT_CNT();
+
+    if (n == 0 || n > (uint8_t)(VIA_REPORT_SIZE - via_rx_len) ||
+        (n < EP0_BUF_SIZE && via_rx_len + n != VIA_REPORT_SIZE)) {
+        ep0_stall();
+        return;
+    }
+
+    for (uint8_t i = 0; i < n; i++) {
+        via_report[via_rx_len++] = EP0_OUT_BUF[i];
+    }
+
+    if (via_rx_len < VIA_REPORT_SIZE) {
+        SET_EP0_OUT_RDY;
+        return;
+    }
+
+    via_pending = true;
+    ep0_ack();
+}
+#endif // VIA_ENABLE
+
 static void usb_ep0_out_irq(void)
 {
+#ifdef VIA_ENABLE
+    if (ep0_stage == EP0_STAGE_DATA_OUT && ep0_out_target == EP0_OUT_VIA) {
+        via_ep0_out();
+        return;
+    }
+#endif
+
     SET_EP0_OUT_RDY;
 
     if (ep0_stage == EP0_STAGE_DATA_OUT) {
@@ -607,7 +840,12 @@ static void usb_ep0_out_irq(void)
 
         switch (ep0_out_target) {
             case EP0_OUT_LED:
+#ifdef VIA_ENABLE
+                // the LED byte comes last, after the report ID if there is one
+                keyboard_set_led_state(EP0_OUT_BUF[ep0_out_len - 1]);
+#else
                 keyboard_set_led_state(EP0_OUT_BUF[0]);
+#endif
                 break;
 
 #ifdef ISP_ENABLE
@@ -849,6 +1087,9 @@ static void usb_hid_request(struct usb_req_setup *req)
                     interface0_protocol = req->wValue;
                 } else {
                     interface1_protocol = req->wValue;
+#ifdef VIA_ENABLE
+                    keyboard_protocol = req->wValue;
+#endif
                 }
                 ep0_ack();
                 return;
@@ -1106,8 +1347,13 @@ static void usb_get_descriptor_handler(struct usb_req_setup *req)
         uint8_t iface_index = req->wIndex;
 
         if (iface_index == 0) {
+#ifdef VIA_ENABLE
+            addr   = (uint8_t *)hid_report_desc_via;
+            length = sizeof(hid_report_desc_via);
+#else
             addr   = (uint8_t *)hid_report_desc_keyboard;
             length = sizeof(hid_report_desc_keyboard);
+#endif
         } else if (iface_index == 1) {
             addr   = (uint8_t *)hid_report_desc_extra;
             length = sizeof(hid_report_desc_extra);
@@ -1148,10 +1394,29 @@ static void usb_hid_set_report_handler(struct usb_req_setup *req)
 
     (void)report_id;
 
+#ifdef VIA_ENABLE
+    // keyboard LEDs: [leds] in boot protocol, [report ID, leds] in report protocol
+    if (report_type == REPORT_TYPE_OUTPUT && iface == KEYBOARD_IFACE &&
+        ((report_id == 0 && req->wLength == 1) || (report_id == REPORT_ID_KEYBOARD && req->wLength == 2))) {
+        ep0_receive(EP0_OUT_LED, req->wLength);
+        return;
+    }
+
+    // a VIA command; refused while the last one is still being answered
+    if (report_type == REPORT_TYPE_OUTPUT && iface == VIA_IFACE && req->wLength == VIA_REPORT_SIZE && !via_pending) {
+        via_rx_len     = 0;
+        ep0_out_target = EP0_OUT_VIA;
+        ep0_out_len    = VIA_REPORT_SIZE;
+        ep0_stage      = EP0_STAGE_DATA_OUT;
+        SET_EP0_OUT_RDY;
+        return;
+    }
+#else
     if (report_type == REPORT_TYPE_OUTPUT && iface == 0 && req->wLength == 1) {
         ep0_receive(EP0_OUT_LED, req->wLength);
         return;
     }
+#endif
 
     if (report_type == REPORT_TYPE_FEATURE && iface == 1) {
 #ifdef ISP_ENABLE
