@@ -301,7 +301,7 @@ void rgb_next_color(void)
 // VIA's Lighting menu (via.json): channel 0, the keyboard's own, one byte per value.
 // Changes show at once, without the knob's confirm flash; they reach flash when VIA
 // sends its save, so dragging a slider does not write flash at every step.
-#define VIA_CHANNEL_KB 0
+#    define VIA_CHANNEL_KB 0
 enum via_lighting_value {
     VIA_LIGHT_EFFECT = 1,
     VIA_LIGHT_BRIGHTNESS,
