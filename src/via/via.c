@@ -14,22 +14,22 @@
 #define VIA_PROTOCOL_VERSION 0x000Cu
 
 enum via_command {
-    ID_GET_PROTOCOL_VERSION          = 0x01,
-    ID_GET_KEYBOARD_VALUE            = 0x02,
-    ID_SET_KEYBOARD_VALUE            = 0x03,
-    ID_DYNAMIC_KEYMAP_GET_KEYCODE    = 0x04,
-    ID_DYNAMIC_KEYMAP_SET_KEYCODE    = 0x05,
-    ID_DYNAMIC_KEYMAP_RESET          = 0x06,
-    ID_EEPROM_RESET                  = 0x0A,
-    ID_DYNAMIC_KEYMAP_MACRO_COUNT    = 0x0C,
-    ID_DYNAMIC_KEYMAP_MACRO_SIZE     = 0x0D,
-    ID_DYNAMIC_KEYMAP_MACRO_GET      = 0x0E,
-    ID_DYNAMIC_KEYMAP_MACRO_SET      = 0x0F,
-    ID_DYNAMIC_KEYMAP_MACRO_RESET    = 0x10,
-    ID_DYNAMIC_KEYMAP_LAYER_COUNT    = 0x11,
-    ID_DYNAMIC_KEYMAP_GET_BUFFER     = 0x12,
-    ID_DYNAMIC_KEYMAP_SET_BUFFER     = 0x13,
-    ID_UNHANDLED                     = 0xFF,
+    ID_GET_PROTOCOL_VERSION       = 0x01,
+    ID_GET_KEYBOARD_VALUE         = 0x02,
+    ID_SET_KEYBOARD_VALUE         = 0x03,
+    ID_DYNAMIC_KEYMAP_GET_KEYCODE = 0x04,
+    ID_DYNAMIC_KEYMAP_SET_KEYCODE = 0x05,
+    ID_DYNAMIC_KEYMAP_RESET       = 0x06,
+    ID_EEPROM_RESET               = 0x0A,
+    ID_DYNAMIC_KEYMAP_MACRO_COUNT = 0x0C,
+    ID_DYNAMIC_KEYMAP_MACRO_SIZE  = 0x0D,
+    ID_DYNAMIC_KEYMAP_MACRO_GET   = 0x0E,
+    ID_DYNAMIC_KEYMAP_MACRO_SET   = 0x0F,
+    ID_DYNAMIC_KEYMAP_MACRO_RESET = 0x10,
+    ID_DYNAMIC_KEYMAP_LAYER_COUNT = 0x11,
+    ID_DYNAMIC_KEYMAP_GET_BUFFER  = 0x12,
+    ID_DYNAMIC_KEYMAP_SET_BUFFER  = 0x13,
+    ID_UNHANDLED                  = 0xFF,
 };
 
 enum via_keyboard_value {
@@ -143,8 +143,7 @@ static void fill_header(uint16_t sum)
 static bool store_load(void)
 {
     flash_read_into(FLASH_CODE, VIA_STORE_ADDR, header, STORE_HDR);
-    if (header[0] != STORE_MAGIC0 || header[1] != STORE_MAGIC1 || header[2] != STORE_VERSION ||
-        header[3] != VIA_LAYERS || header[4] != MATRIX_ROWS || header[5] != MATRIX_COLS) {
+    if (header[0] != STORE_MAGIC0 || header[1] != STORE_MAGIC1 || header[2] != STORE_VERSION || header[3] != VIA_LAYERS || header[4] != MATRIX_ROWS || header[5] != MATRIX_COLS) {
         return false;
     }
     const uint16_t sum = header[6] | ((uint16_t)header[7] << 8);

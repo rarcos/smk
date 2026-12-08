@@ -151,7 +151,7 @@ const uint8_t hid_report_desc_via[] = {
 #endif // VIA_ENABLE
 
 const uint8_t hid_report_desc_extra[] = {
-    // clang-format off
+// clang-format off
 #ifdef VIA_ENABLE
     // the keyboard, as on interface 0 otherwise, plus its report ID
     HID_RI_USAGE_PAGE(8, 0x01),           // Generic Desktop
@@ -370,12 +370,12 @@ usb_desc_endpoint_c usb_desc_endpoint_main = {
 #endif // VIA_ENABLE
 
 usb_desc_interface_c usb_desc_interface_extra = {
-    .bLength            = sizeof(struct usb_desc_interface),
-    .bDescriptorType    = USB_DESC_INTERFACE,
-    .bInterfaceNumber   = 1,
-    .bAlternateSetting  = 0,
-    .bNumEndpoints      = 1,
-    .bInterfaceClass    = USB_IFACE_CLASS_HID,
+    .bLength           = sizeof(struct usb_desc_interface),
+    .bDescriptorType   = USB_DESC_INTERFACE,
+    .bInterfaceNumber  = 1,
+    .bAlternateSetting = 0,
+    .bNumEndpoints     = 1,
+    .bInterfaceClass   = USB_IFACE_CLASS_HID,
 #ifdef VIA_ENABLE
     .bInterfaceSubClass = USB_IFACE_SUBCLASS_HID_BOOT, // the keyboard is here
     .bInterfaceProtocol = USB_IFACE_PROTOCOL_REPORT,   // boot keyboard
@@ -383,7 +383,7 @@ usb_desc_interface_c usb_desc_interface_extra = {
     .bInterfaceSubClass = USB_IFACE_SUBCLASS_NONE,
     .bInterfaceProtocol = USB_IFACE_PROTOCOL_BOOT,
 #endif
-    .iInterface         = 0,
+    .iInterface = 0,
 };
 
 usb_desc_hid_c usb_desc_hid_extra = {
@@ -530,9 +530,9 @@ static void usb_reset_state(void)
 #else
     interface1_protocol = 0;
 #endif
-    usb_remote_wakeup    = 0;
-    usb_suspended        = 0;
-    idle_time            = 0;
+    usb_remote_wakeup = 0;
+    usb_suspended     = 0;
+    idle_time         = 0;
 #ifdef ISP_ENABLE
     ep0_isp_pending = 0;
 #endif
@@ -801,8 +801,7 @@ static void via_ep0_out(void)
 {
     uint8_t n = GET_EP0_OUT_CNT();
 
-    if (n == 0 || n > (uint8_t)(VIA_REPORT_SIZE - via_rx_len) ||
-        (n < EP0_BUF_SIZE && via_rx_len + n != VIA_REPORT_SIZE)) {
+    if (n == 0 || n > (uint8_t)(VIA_REPORT_SIZE - via_rx_len) || (n < EP0_BUF_SIZE && via_rx_len + n != VIA_REPORT_SIZE)) {
         ep0_stall();
         return;
     }
@@ -1396,8 +1395,7 @@ static void usb_hid_set_report_handler(struct usb_req_setup *req)
 
 #ifdef VIA_ENABLE
     // keyboard LEDs: [leds] in boot protocol, [report ID, leds] in report protocol
-    if (report_type == REPORT_TYPE_OUTPUT && iface == KEYBOARD_IFACE &&
-        ((report_id == 0 && req->wLength == 1) || (report_id == REPORT_ID_KEYBOARD && req->wLength == 2))) {
+    if (report_type == REPORT_TYPE_OUTPUT && iface == KEYBOARD_IFACE && ((report_id == 0 && req->wLength == 1) || (report_id == REPORT_ID_KEYBOARD && req->wLength == 2))) {
         ep0_receive(EP0_OUT_LED, req->wLength);
         return;
     }
