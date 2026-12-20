@@ -22,6 +22,10 @@
                 "Vertical rainbow",
                 "Solid",
                 "Reactive",
+                "Breathing",
+                "Colour cycle",
+                "Ripple",
+                "Twinkle",
                 "Off"
               ],
               "content": [
@@ -31,7 +35,7 @@
               ]
             },
             {
-              "showIf": "{id_hi75c_effect} != 5",
+              "showIf": "{id_hi75c_effect} != 9",
               "label": "Brightness",
               "type": "range",
               "options": [
@@ -45,7 +49,7 @@
               ]
             },
             {
-              "showIf": "{id_hi75c_effect} != 3 && {id_hi75c_effect} != 5",
+              "showIf": "{id_hi75c_effect} != 3 && {id_hi75c_effect} != 9",
               "label": "Speed",
               "type": "range",
               "options": [
@@ -59,7 +63,7 @@
               ]
             },
             {
-              "showIf": "{id_hi75c_effect} == 3 || {id_hi75c_effect} == 4",
+              "showIf": "{id_hi75c_effect} == 3 || {id_hi75c_effect} == 4 || {id_hi75c_effect} == 5 || {id_hi75c_effect} == 7 || {id_hi75c_effect} == 8",
               "label": "Colour",
               "type": "dropdown",
               "options": [

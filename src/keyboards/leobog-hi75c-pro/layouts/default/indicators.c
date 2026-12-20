@@ -385,7 +385,7 @@ bool via_custom_value_command(__xdata uint8_t *data)
                     }
                     if (v != user_settings.led_effect) {
                         user_settings.led_effect = v;
-                        memset(heat, 0, sizeof(heat));
+                        effect_reset();
                     }
                     break;
                 case VIA_LIGHT_BRIGHTNESS:
