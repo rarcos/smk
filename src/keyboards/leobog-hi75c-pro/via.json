@@ -87,6 +87,15 @@
                 0,
                 4
               ]
+            },
+            {
+              "label": "Knob light",
+              "type": "toggle",
+              "content": [
+                "id_hi75c_knob_light",
+                0,
+                5
+              ]
             }
           ]
         }
@@ -153,6 +162,11 @@
       "name": "Backlight colour",
       "title": "Next backlight colour (solid and reactive effects)",
       "shortName": "Color"
+    },
+    {
+      "name": "Knob light",
+      "title": "Knob lighting on/off (the purple glow and the confirm flashes)",
+      "shortName": "Knob"
     }
   ],
   "layouts": {
