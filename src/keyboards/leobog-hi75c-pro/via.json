@@ -26,6 +26,11 @@
                 "Colour cycle",
                 "Ripple",
                 "Twinkle",
+                "Cross",
+                "Rain",
+                "Gradient",
+                "Heatmap",
+                "Reactive rainbow",
                 "Off"
               ],
               "content": [
@@ -35,7 +40,7 @@
               ]
             },
             {
-              "showIf": "{id_hi75c_effect} != 9",
+              "showIf": "{id_hi75c_effect} != 14",
               "label": "Brightness",
               "type": "range",
               "options": [
@@ -49,7 +54,7 @@
               ]
             },
             {
-              "showIf": "{id_hi75c_effect} != 3 && {id_hi75c_effect} != 9",
+              "showIf": "{id_hi75c_effect} != 3 && {id_hi75c_effect} != 11 && {id_hi75c_effect} != 14",
               "label": "Speed",
               "type": "range",
               "options": [
@@ -63,7 +68,7 @@
               ]
             },
             {
-              "showIf": "{id_hi75c_effect} == 3 || {id_hi75c_effect} == 4 || {id_hi75c_effect} == 5 || {id_hi75c_effect} == 7 || {id_hi75c_effect} == 8",
+              "showIf": "{id_hi75c_effect} == 3 || {id_hi75c_effect} == 4 || {id_hi75c_effect} == 5 || {id_hi75c_effect} == 7 || {id_hi75c_effect} == 8 || {id_hi75c_effect} == 9 || {id_hi75c_effect} == 10",
               "label": "Colour",
               "type": "dropdown",
               "options": [

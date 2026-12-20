@@ -245,14 +245,14 @@ class TestViaProtocol(unittest.TestCase):
         self.assertEqual(self.v.command(0x07, 1, 2)[0], 0xFF)  # channel 1: not this board's
         self.assertEqual(self.v.command(0x0B)[0], 0xFF)        # bootloader jump
 
-    # Lighting menu (channel 0): 1 effect (0-9), 2 brightness, 3 speed, 4 colour; one byte each
+    # Lighting menu (channel 0): 1 effect (0-14), 2 brightness, 3 speed, 4 colour; one byte each
     def test_lighting_set_then_get(self):
-        for value_id, value in [(1, 9), (1, 3), (2, 200), (3, 9), (4, 8)]:
+        for value_id, value in [(1, 14), (1, 3), (2, 200), (3, 9), (4, 8)]:
             self.assertEqual(self.v.command(0x07, 0, value_id, value)[0], 0x07)
             self.assertEqual(self.v.command(0x08, 0, value_id)[:4], [0x08, 0, value_id, value])
 
     def test_lighting_rejects_out_of_range(self):
-        for value_id, value in [(1, 10), (3, 0), (3, 17), (4, 9), (5, 0)]:
+        for value_id, value in [(1, 15), (3, 0), (3, 17), (4, 9), (5, 0)]:
             self.assertEqual(self.v.command(0x07, 0, value_id, value)[0], 0xFF, (value_id, value))
 
     def test_lighting_save_is_handled(self):
