@@ -367,6 +367,7 @@ enum via_lighting_value {
     VIA_LIGHT_BRIGHTNESS,
     VIA_LIGHT_SPEED,
     VIA_LIGHT_COLOR,
+    VIA_LIGHT_KNOB, // 1 on, 0 off
 };
 
 bool via_custom_value_command(__xdata uint8_t *data)
@@ -403,6 +404,12 @@ bool via_custom_value_command(__xdata uint8_t *data)
                     }
                     user_settings.led_color = v;
                     break;
+                case VIA_LIGHT_KNOB:
+                    if (v > 1) {
+                        return false;
+                    }
+                    knob_light_off = (uint8_t)!v;
+                    break;
                 default:
                     return false;
             }
@@ -423,6 +430,9 @@ bool via_custom_value_command(__xdata uint8_t *data)
                     break;
                 case VIA_LIGHT_COLOR:
                     data[3] = user_settings.led_color;
+                    break;
+                case VIA_LIGHT_KNOB:
+                    data[3] = (uint8_t)!knob_light_off;
                     break;
                 default:
                     return false;
