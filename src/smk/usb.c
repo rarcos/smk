@@ -1393,10 +1393,13 @@ static void usb_hid_set_report_handler(struct usb_req_setup *req)
 
     (void)report_id;
 
+    // The LED report is matched without wLength: the SH68F90 now and then corrupts the last
+    // two bytes of a SETUP (wLength) in its buffer, and a stall here loses the report, as
+    // the host never retries it. The data stage must still be exactly the expected length.
 #ifdef VIA_ENABLE
     // keyboard LEDs: [leds] in boot protocol, [report ID, leds] in report protocol
-    if (report_type == REPORT_TYPE_OUTPUT && iface == KEYBOARD_IFACE && ((report_id == 0 && req->wLength == 1) || (report_id == REPORT_ID_KEYBOARD && req->wLength == 2))) {
-        ep0_receive(EP0_OUT_LED, req->wLength);
+    if (report_type == REPORT_TYPE_OUTPUT && iface == KEYBOARD_IFACE && (report_id == 0 || report_id == REPORT_ID_KEYBOARD)) {
+        ep0_receive(EP0_OUT_LED, report_id == 0 ? 1 : 2);
         return;
     }
 
@@ -1410,8 +1413,8 @@ static void usb_hid_set_report_handler(struct usb_req_setup *req)
         return;
     }
 #else
-    if (report_type == REPORT_TYPE_OUTPUT && iface == 0 && req->wLength == 1) {
-        ep0_receive(EP0_OUT_LED, req->wLength);
+    if (report_type == REPORT_TYPE_OUTPUT && iface == 0) {
+        ep0_receive(EP0_OUT_LED, 1);
         return;
     }
 #endif
