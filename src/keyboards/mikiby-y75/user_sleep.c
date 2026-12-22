@@ -52,7 +52,7 @@ static void park_pins(void)
     P7 &= (uint8_t)~(_P7_5 | _P7_7);
     P7CR |= (uint8_t)(_P7_5 | _P7_7);
 
-    POWER_CTL = 1; // high, as stock here (on battery, the only case that sleeps)
+    POWER_CTL = 1; // high, as stock: the LEDs off while asleep
 }
 
 void user_sleep_prepare(void)

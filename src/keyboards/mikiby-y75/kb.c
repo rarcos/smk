@@ -107,7 +107,7 @@ static void power_task(void)
     } else {
         usb_power_n = 0;
     }
-    POWER_CTL = !usb_power;
+    POWER_CTL = 0; // low while awake, also after a wake from sleep (see kbdef.h)
 
     if (!CHARGING_N != charging) {
         if (++charging_n >= (charging ? CHARGING_OFF : CHARGING_ON)) {
@@ -182,7 +182,7 @@ void kb_init()
 {
     usb_power = USB_POWER;
     charging  = !CHARGING_N;
-    POWER_CTL = !usb_power;
+    POWER_CTL = 0;
     rf_uart_init();
     // settings are not loaded yet; the first kb_update_switches pass applies the mode
     conn_mode = (rf_uart_mode_t)0xFF;

@@ -137,8 +137,9 @@ void kb_subframe_tick(void);
 uint8_t kb_link_indicator(void);
 
 // Power, as the stock firmware reads it (0x9417 on the Hi75C Pro, the same code here): P4.4 is high while USB powers the board,
-// P7.7 is low while the charger charges (its CHRG output), and P7.6 is driven low on USB
-// power and high on battery.
+// P7.7 is low while the charger charges (its CHRG output). Unlike the Hi75C, stock keeps
+// P7.6 low whenever the board is awake, on USB or battery, and drives it high only to sleep
+// (0x9987): high turns the LEDs off.
 #define USB_POWER       P4_4
 #define USB_POWER_P4_4  _P4_4
 #define CHARGING_N      P7_7
