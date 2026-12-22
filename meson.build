@@ -485,7 +485,8 @@ foreach keyboard, board : keyboards
         run_target(
             flash_target_name,
             # SMK's bootloader reboots on request on every board, including those whose stock one could not
-            command : [sinowisp, 'write', '-d', keyboard, '--reboot', 'true', '--force', hex_smk.full_path()],  # TODO: try to remove the need for --force
+            # a board sinowisp has no profile for names a compatible one ('sinowisp_device')
+            command : [sinowisp, 'write', '-d', board.get('sinowisp_device', keyboard), '--reboot', 'true', '--force', hex_smk.full_path()],  # TODO: try to remove the need for --force
             depends : hex_smk,
         )
 
