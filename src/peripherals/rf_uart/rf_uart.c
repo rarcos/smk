@@ -68,8 +68,11 @@
 // classic one (the "3.0" name), each with its own address. It keeps one name of each,
 // not one per slot, so both are resent with the slot number before a slot is selected
 // or paired. It takes 17 characters at most (stock always sends 17) and cuts the rest:
-// "Hi75C Pro BT1 5.0" is exactly 17.
-static const __code char name_prefix[] = "Hi75C Pro BT";
+// "Hi75C Pro BT1 5.0" is exactly 17. A board sets its own in kbdef.h.
+#ifndef RF_UART_NAME_PREFIX
+#    define RF_UART_NAME_PREFIX "Hi75C Pro BT"
+#endif
+static const __code char name_prefix[] = RF_UART_NAME_PREFIX;
 
 typedef struct {
     uint8_t len;

@@ -113,6 +113,8 @@
 // The board's time base for the radio: one tick per LED subframe, 18 of 400 us plus a
 // ~420 us matrix slot per scan, so about 2360 a second.
 #define RF_UART_TICKS_PER_SEC 2360u
+// Bluetooth names: "Y75 BT1 5.0" (LE) and "Y75 BT1 3.0" (classic), with the slot number
+#define RF_UART_NAME_PREFIX "Y75 BT"
 
 // Sleep (src/smk/sleep.c, its default timeout: ~2 min 50 s here): only on battery in a radio
 // position, and like stock, never while connected.
