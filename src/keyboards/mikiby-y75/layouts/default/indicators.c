@@ -1,6 +1,6 @@
-// Per-key RGB for the Leobog Hi75C Pro.
+// Per-key RGB for the Mikiby Y75.
 //
-// Topology (docs/keyboards/leobog-hi75c-pro.md): each subframe pulls one key column LOW
+// Topology (docs/keyboards/mikiby-y75.md): each subframe pulls one key column LOW
 // (the LED cathodes) and loads the 18 PWM anode channels on P1/P2/P3, one per LED row and
 // colour. The PWM scheme is the eyooso-z11's (same arrangement): channels in PWM_SS mode,
 // DUTY1 = period, on-time = period - DUTY2.

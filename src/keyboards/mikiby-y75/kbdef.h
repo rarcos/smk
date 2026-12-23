@@ -54,8 +54,8 @@
 #define KB_C14 P4_3
 #define KB_C15 P4_5
 
-// The stock scan's phases 16 and 17 also drive P4.6 and P7.4 low, with no keys on them:
-// LED-only cathode columns, if anything hangs off them (the ledtest layout probes them).
+// The stock scan's phases 16 and 17 also drive P4.6 and P7.4 low, but neither keys nor LEDs
+// are on them (checked with the ledtest layout).
 // Its phase 18 writes P0.5's latch, but P0.5 is an input here (the Win/Mac switch).
 #define LED_C16_P4_6 _P4_6
 #define LED_C17_P7_4 _P7_4
