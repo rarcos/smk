@@ -112,6 +112,10 @@ const uint16_t keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // clang-format on
 
+#ifdef VIA_ENABLE
+const uint8_t keymap_layer_count = sizeof(keymaps) / sizeof(keymaps[0]);
+#endif
+
 uint8_t layout_os_base_layer(bool is_mac)
 {
     return is_mac ? _MBL : _BL;
