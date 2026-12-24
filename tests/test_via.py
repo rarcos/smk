@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""VIA build tests (a board with 'via' : '1', e.g. leobog-hi75c-pro), in the patched
-uCsim simulator. Skipped for firmware built without VIA.
+"""VIA build tests (a board with 'via' : '1': leobog-hi75c-pro, mikiby-y75), in the
+patched uCsim simulator. Skipped for firmware built without VIA.
 
     SMK_FIRMWARE=build/leobog-hi75c-pro_default_smk.hex \\
         python3 -m unittest discover -s tests -t tests -p test_via.py
@@ -30,7 +30,14 @@ REPORT_ID_ISP = 5
 # VIA keycodes (QMK numbering): SMK's board keycodes, SAFE_RANGE + n, show as QK_KB_n
 KC_ESC, KC_A, KC_B, KC_TRNS = 0x0029, 0x0004, 0x0005, 0x0001
 MO_1 = 0x5221
-QK_KB_5 = 0x7E05  # KB_RESET, Fn+Esc on this board
+QK_KB_5 = 0x7E05  # KB_RESET, Fn+Esc on these boards
+
+# What differs between the boards: matrix columns, Esc on layer 2 (the Y75's Mac base
+# layer; past the Hi75C's compiled layers) and the Lighting page's knob light.
+IS_Y75 = Path(SIM.firmware or "").name.startswith("mikiby-y75")
+COLS = 16 if IS_Y75 else 15
+LAYER2_ESC = KC_ESC if IS_Y75 else KC_TRNS
+HAS_KNOB_LIGHT = not IS_Y75
 
 STORE_ADDR = 0xE800  # two sectors below the settings sector at 0xEC00
 
@@ -200,14 +207,14 @@ class TestViaProtocol(unittest.TestCase):
         self.assertEqual(self.v.keycode(0, 0, 0), KC_ESC)
         self.assertEqual(self.v.keycode(0, 5, 9), MO_1)       # Fn
         self.assertEqual(self.v.keycode(1, 0, 0), QK_KB_5)    # KB_RESET -> VIA custom keycode 5
-        self.assertEqual(self.v.keycode(2, 0, 0), KC_TRNS)    # beyond the compiled layers
+        self.assertEqual(self.v.keycode(2, 0, 0), LAYER2_ESC)
 
     def test_set_keycode_changes_lookup_and_saves(self):
         self.v.command(0x05, 0, 0, 0, KC_A >> 8, KC_A & 0xFF)
         self.assertEqual(self.v.keycode(0, 0, 0), KC_A)
         # saved: the header, then the keymap, big-endian
         rom = self.v.rom(STORE_ADDR, 10)
-        self.assertEqual(rom[:6], [ord('V'), ord('I'), 1, 4, 6, 15], rom)
+        self.assertEqual(rom[:6], [ord('V'), ord('I'), 1, 4, 6, COLS], rom)
         self.assertEqual(rom[8:10], [KC_A >> 8, KC_A & 0xFF], rom)
 
     def test_custom_keycode_round_trip(self):
@@ -220,7 +227,7 @@ class TestViaProtocol(unittest.TestCase):
         self.assertEqual(r[6:8], [0x00, 0x00])  # (0,0,1) is no key
 
     def test_buffer_write_saves_after_last_part(self):
-        total = 4 * 6 * 15 * 2
+        total = 4 * 6 * COLS * 2
         # a part that does not end the buffer: no save yet
         self.v.command(0x13, 0x00, 0x00, 2, KC_B >> 8, KC_B & 0xFF)
         self.assertEqual(self.v.rom(STORE_ADDR, 2), [0xFF, 0xFF], "no save before the last part")
@@ -245,14 +252,16 @@ class TestViaProtocol(unittest.TestCase):
         self.assertEqual(self.v.command(0x07, 1, 2)[0], 0xFF)  # channel 1: not this board's
         self.assertEqual(self.v.command(0x0B)[0], 0xFF)        # bootloader jump
 
-    # Lighting menu (channel 0): 1 effect (0-14), 2 brightness, 3 speed, 4 colour, 5 knob light; one byte each
+    # Lighting menu (channel 0): 1 effect (0-14), 2 brightness, 3 speed, 4 colour,
+    # 5 knob light (Hi75C only); one byte each
     def test_lighting_set_then_get(self):
-        for value_id, value in [(1, 14), (1, 3), (2, 200), (3, 9), (4, 8), (5, 0), (5, 1)]:
+        knob = [(5, 0), (5, 1)] if HAS_KNOB_LIGHT else []
+        for value_id, value in [(1, 14), (1, 3), (2, 200), (3, 9), (4, 8)] + knob:
             self.assertEqual(self.v.command(0x07, 0, value_id, value)[0], 0x07)
             self.assertEqual(self.v.command(0x08, 0, value_id)[:4], [0x08, 0, value_id, value])
 
     def test_lighting_rejects_out_of_range(self):
-        for value_id, value in [(1, 15), (3, 0), (3, 17), (4, 9), (5, 2), (6, 0)]:
+        for value_id, value in [(1, 15), (3, 0), (3, 17), (4, 9), (5, 2), (6, 0)] + ([] if HAS_KNOB_LIGHT else [(5, 1)]):
             self.assertEqual(self.v.command(0x07, 0, value_id, value)[0], 0xFF, (value_id, value))
 
     def test_lighting_save_is_handled(self):
@@ -388,6 +397,11 @@ class TestKeyboardInterface(unittest.TestCase):
     def test_led_report_with_id(self):
         self.v.s.setup(set_report_output(REPORT_ID_KEYBOARD, 1, 2)).out([REPORT_ID_KEYBOARD, 0x07])
         self.assertEqual(self.v.u.get_xram(self.v.sym["keyboard_state"])[0], 0x07)
+
+    def test_led_report_with_corrupted_wlength_is_accepted(self):
+        # the SH68F90 now and then corrupts wLength (the last two SETUP bytes) in its buffer
+        self.v.s.setup(set_report_output(REPORT_ID_KEYBOARD, 1, 0x0303)).out([REPORT_ID_KEYBOARD, 0x02])
+        self.assertEqual(self.v.u.get_xram(self.v.sym["keyboard_state"])[0], 0x02)
 
     def test_led_report_boot_protocol(self):
         self.v.s.setup(hid_set_protocol(0, iface=1))

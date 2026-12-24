@@ -42,6 +42,7 @@ keyboards += {
             'led_cols' : '16',
             'led_cx2' : '15',
             'led_cy2' : '5',
+            'via' : '1',
         },
     },
 }

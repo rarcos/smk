@@ -8,6 +8,9 @@
 #include "encoder.h"
 #include "rf_uart.h"
 #include "layout.h"
+#ifdef VIA_ENABLE
+#    include "via.h"
+#endif
 #include <string.h>
 
 // Connection follows the stock firmware: the three-position switch picks wired, 2.4G or
@@ -261,6 +264,9 @@ static void factory_reset(void)
     memset(&user_settings, 0, sizeof(user_settings));
     user_settings.rf_link = 1;
     indicators_factory_reset(); // lighting defaults, saves
+#ifdef VIA_ENABLE
+    via_keymap_reset(); // the compiled keymap, saved by via_task
+#endif
     if (conn_mode == RF_UART_BT) {
         rf_uart_set_mode(RF_UART_BT, 1);
         last_state = RF_STATE_IDLE;

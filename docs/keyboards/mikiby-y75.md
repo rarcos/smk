@@ -17,6 +17,28 @@ sinowisp has no profile for this board, so the Hi75C Pro's is used (`'sinowisp_d
 board's `meson.build`). The flash targets do that by themselves; by hand it is
 `sinowisp read -d leobog-hi75c-pro -s full`.
 
+## VIA
+
+Built with VIA ([via.md](../via.md)). To use it, open <https://usevia.app> in a Chromium-based
+browser, turn on *Settings > Show Design tab*, load
+[`src/keyboards/mikiby-y75/via.json`](../../src/keyboards/mikiby-y75/via.json) under
+*Design > Load Draft Definition*, then *Configure > Authorize device*. On Linux the hidraw nodes
+of `258a:010c` must be accessible to the user (a `uaccess` udev rule).
+
+The Hi75C Pro has the same USB IDs, and VIA picks the definition by them: load this board's
+definition again after using VIA with a Hi75C Pro.
+
+- 4 layers, all in use: 0 = Windows, 1 = Windows Fn, 2 = Mac, 3 = Mac Fn. The Win/Mac switch
+  picks 0 or 2
+- the board's own keys (2.4G, BT1-3, Win lock, factory reset, backlight) are VIA's *Custom* keys
+- *Lighting* page: effect, brightness (0-255), speed (1-16) and colour (Red, Pink, Purple, Blue,
+  Cyan, Green, Lime, Orange, White), the same settings the Fn keys change; changes show at once
+  and are saved when VIA saves them
+- the knob's turn is fixed to volume; its push is the key at row 0, column 15
+- the keymap lives in flash at `0xE800` (two sectors below the settings sector); Fn+Esc held 3 s
+  restores the compiled one
+- VIA only reaches the keyboard over USB; edits apply in every mode
+
 ## Pin map
 
 Recovered from a USB dump of the stock application, by disassembly. Function addresses refer to
@@ -148,7 +170,7 @@ Mission Control, Launchpad, F5, F6 and the media keys.
 | --- | --- |
 | Fn+1 / 2 / 3 | Bluetooth slot (switch on Bluetooth): tap selects, hold 3 s pairs |
 | Fn+4 | 2.4G (switch on 2.4G): hold 3 s pairs the dongle |
-| Fn+Esc | hold 3 s: factory reset (lighting defaults, Bluetooth slot 1, Win lock off; pairings are kept) |
+| Fn+Esc | hold 3 s: factory reset (lighting defaults, Bluetooth slot 1, Win lock off, compiled keymap; pairings are kept) |
 | Fn+LWin | Win lock (Win position only; not saved) |
 | Fn+\\ | next effect |
 | Fn+Enter | next colour |
