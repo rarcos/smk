@@ -135,7 +135,7 @@ The stock reset init is at `0xA38A` (`PxCR`/`PxPCR`/`Px` values) and the sleep p
 ### Battery level
 
 The radio module reports a raw reading in its status frames: about 972-975 for a full battery at
-rest, some 25 more while charging, and 5 or so less under load. Stock turns it into percent with
+rest, some 38 more while charging (30 when nearly full), and 5 or so less under load. Stock turns it into percent with
 a straight line, `(raw - 715) * 10 / 22`, which stays at 100 % down to 935. SMK follows a lithium
 discharge curve instead (`battery_curve_raw` in `kb.c`), scaled from the full reading; its lower
 part has not been measured on the board.
