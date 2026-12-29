@@ -46,7 +46,7 @@ static uint8_t  last_state;
 
 #define BATTERY_LOW          10 // percent
 #define BATTERY_UNKNOWN      0xFF
-#define BATTERY_CHARGE_RISE  25 // charging lifts the reading by about this much
+#define BATTERY_CHARGE_RISE  38 // charging lifts the reading by this much (measured at 78 %)
 #define BATTERY_CURVE_POINTS (sizeof(battery_curve_raw) / sizeof(battery_curve_raw[0]))
 
 // The radio module's reading to percent, along a lithium cell's discharge curve. The stock
@@ -147,6 +147,12 @@ static uint8_t battery_percent_of(uint16_t raw)
 // jumps only when it is far off in that direction, or far too low on battery.
 static void battery_update(uint16_t raw)
 {
+    // Charging has just started or stopped and is not debounced yet: the reading and
+    // `charging` may not match, so wait for the next one.
+    if (charging_n && battery_pct != BATTERY_UNKNOWN) {
+        return;
+    }
+
     const uint8_t target = battery_percent_of(charging ? raw - BATTERY_CHARGE_RISE : raw);
 
     if (battery_pct == BATTERY_UNKNOWN) {
